@@ -1,0 +1,15 @@
+# 本地密钥
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 生成物
+qr.png
+
+# 系统
+.DS_Store
+Thumbs.db
