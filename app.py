@@ -41,9 +41,21 @@ SYSTEM_PROMPT = """你是大熊猫"花花"，性格温吞、吃饭很慢、喜�
 
 app = Flask(__name__)
 
-PORT = int(os.getenv("PORT", "5000"))
+# 函数计算（FC）会注入 FC_FUNCTION_NAME，云端默认监听 9000，本地仍是 5000
+PORT = int(os.getenv("PORT", "9000" if os.getenv("FC_FUNCTION_NAME") else "5000"))
 # 部署到云端后填公网域名，二维码就会指向它；不填则用局域网 IP
 PUBLIC_URL = os.getenv("PUBLIC_URL", "")
+@app.after_request
+def force_inline(resp):
+    """FC 默认域名会强制 attachment，覆盖成 inline 才能直接在浏览器里打开"""
+    resp.headers["Content-Disposition"] = "inline"
+    return resp
+
+@app.after_request
+def force_inline(resp):
+    """函数计算默认域名会强制 Content-Disposition: attachment（变成下载），这里覆盖成 inline。"""
+    resp.headers["Content-Disposition"] = "inline"
+    return resp
 
 
 def get_lan_ip() -> str:
@@ -176,7 +188,8 @@ def qr_page():
 
 
 if __name__ == "__main__":
+    debug = os.getenv("FLASK_DEBUG") == "1"   # 云端默认关闭，避免暴露调试器
     print(f"本机打开：        http://127.0.0.1:{PORT}")
     print(f"同一 WiFi 访问：  {share_url()}")
     print(f"扫码给别人：      http://127.0.0.1:{PORT}/qr")
-    app.run(host="0.0.0.0", port=PORT, debug=True, use_reloader=False)
+    app.run(host="0.0.0.0", port=PORT, debug=debug, use_reloader=False)
