@@ -1,0 +1,11 @@
+.env
+.git
+.gitignore
+__pycache__/
+*.pyc
+qr.png
+fc_code.zip
+cloudbase_code.zip
+*.ps1
+.uploads
+README.md
