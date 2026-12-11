@@ -2,3 +2,6 @@ flask>=3.0
 requests>=2.31
 qrcode[pil]>=7.4
 gunicorn>=21.2
+psycopg2-binary>=2.9
+edge-tts>=7.0
+vosk>=0.3.45

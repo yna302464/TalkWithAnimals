@@ -73,6 +73,71 @@ body::after {
 
 .avatar.small { width: 34px; height: 34px; border-width: 1px; }
 
+/* 3D 舞台：通栏，画布铺满，可拖动旋转 */
+.stage {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 210px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 18%, rgba(255, 255, 255, 0.55), rgba(214, 235, 248, 0.18) 70%);
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.stage:active { cursor: grabbing; }
+
+.stage canvas { display: block; width: 100%; height: 100%; }
+
+.stage-tip {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 11px;
+  color: rgba(74, 124, 150, 0.75);
+  pointer-events: none;
+}
+
+/* 抱抱时向外扩散的光圈 */
+.stage .ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 122, 162, 0.85);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage.act-hug .ring { animation: pulseRing 0.95s ease-out; }
+
+@keyframes pulseRing {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.85); }
+}
+
+/* 亲亲飘出的小爱心（SVG，无需图片） */
+.heart {
+  position: absolute;
+  left: 50%;
+  top: 26%;
+  width: 16px;
+  height: 16px;
+  color: #ff7aa2;
+  pointer-events: none;
+  animation: floatUp 1.1s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), -56px) scale(1.15); }
+}
+
 .head-meta .name { font-size: 16px; font-weight: 600; letter-spacing: 0.5px; }
 .head-meta .status { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
@@ -108,6 +173,43 @@ body::after {
 .msg.ai .bubble { background: var(--bubble-ai); border-top-left-radius: 4px; }
 .msg.user .bubble { background: var(--bubble-user); border-top-right-radius: 4px; }
 .msg.error .bubble { background: rgba(255, 241, 240, 0.97); color: #c0392b; border-top-left-radius: 4px; }
+
+/* AI 气泡旁的朗读按钮 */
+.speak {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #4a7c96;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+
+.speak:hover { background: #fff; color: #2f6b8c; transform: translateY(-1px); }
+.speak[data-playing="1"] { color: #e0693a; border-color: rgba(224, 105, 58, 0.45); background: #fff6f1; }
+
+/* 播放时按钮外圈显示环形进度条，进度由 JS 写入 --p（0-100） */
+.speak[data-playing="1"]::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #e0693a calc(var(--p, 0) * 1%),
+    rgba(224, 105, 58, 0.16) 0
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  pointer-events: none;
+}
 
 /* loading 小圆点 */
 .bubble.typing { display: flex; gap: 5px; align-items: center; padding: 15px 18px; }
@@ -172,7 +274,57 @@ body::after {
 #send:hover { background: #3d97c6; }
 #send:disabled { opacity: 0.55; cursor: not-allowed; }
 
+/* 麦克风按钮 */
+.mic {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #4a7c96;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.mic:hover { background: #fff; color: #2f6b8c; }
+.mic:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.mic.recording {
+  color: #fff;
+  background: #e8586f;
+  border-color: #e8586f;
+  animation: micPulse 1.1s ease-out infinite;
+}
+
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 88, 111, 0.45); }
+  50% { box-shadow: 0 0 0 9px rgba(232, 88, 111, 0); }
+}
+
+/* 自动朗读开关 */
+.chip {
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #2f6b8c;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.chip[data-on="1"] { color: #fff; background: #4aa8d8; border-color: #4aa8d8; }
+
 @media (max-width: 640px) {
   .chat-header, .chat-body, .chat-footer { padding-left: 16px; padding-right: 16px; }
   .bubble { max-width: 82%; }
+  .stage { height: 168px; }
 }

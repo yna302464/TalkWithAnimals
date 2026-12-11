@@ -2,31 +2,37 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>大熊猫花花 · 聊天</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>大熊猫花花</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/scene.css') }}">
 </head>
 <body>
-  <header class="chat-header">
-    <img class="avatar" src="{{ url_for('static', filename='img/huahua.jpg') }}" alt="花花">
-    <div class="head-meta">
-      <div class="name">大熊猫花花</div>
-      <div class="status">在线 · 正在慢慢啃笋笋</div>
-    </div>
-  </header>
+  <div class="stage" id="stage">
+    <img class="bg" id="bg" src="{{ url_for('static', filename='media/bg.jpg') }}" alt="">
+    <canvas id="panda-canvas"></canvas>
+    <div class="panda-shadow" id="panda-shadow"></div>
+    <img class="grass-front" id="grass-front" src="{{ url_for('static', filename='media/grass-front.png') }}" alt="">
+  </div>
 
-  <main id="chat" class="chat-body">
-    <div class="msg ai">
-      <img class="avatar small" src="{{ url_for('static', filename='img/huahua.jpg') }}" alt="花花">
-      <div class="bubble">你好呀～我是花花，今天也要慢慢吃笋笋哦～</div>
-    </div>
-  </main>
+  <div class="loading" id="loading">花花正在慢慢走过来…</div>
 
-  <footer class="chat-footer">
-    <textarea id="input" rows="1" placeholder="和花花说点什么…"></textarea>
-    <button id="send" type="button">发送</button>
-  </footer>
+  <div class="bubbles">
+    <div class="bubble user" id="bubble-user"></div>
+    <div class="bubble ai" id="bubble"></div>
+  </div>
 
-  <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+  <div class="hint" id="hint">轻轻点一下花花，它就和你说话～</div>
+
+  <form class="inputbar" id="inputbar" autocomplete="off">
+    <input id="text" type="text" maxlength="200" placeholder="也可以打字和花花说…">
+    <button type="submit">发送</button>
+  </form>
+
+  <audio id="voice"></audio>
+
+  <a class="admin-link" href="/admin" title="聊天记录">·</a>
+  <span class="credit">画面素材由 AI 生成（豆包）</span>
+
+  <script type="module" src="{{ url_for('static', filename='js/video-scene.js') }}"></script>
 </body>
 </html>
