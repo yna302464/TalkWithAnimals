@@ -9,6 +9,21 @@ venv/
 
 # 生成物
 qr.png
+server.log
+server.err
+
+# 语音识别模型（43MB，本地下载，不进仓库）
+models/
+
+# 原始素材（网页只用 static/media 里压好的版本）
+素材/
+
+# 旧 3D 方案残留（已停用，不再引用）
+static/vendor/
+static/utils/
+static/js/scene.js
+static/js/panda3d.js
+static/img/grass_*.jpg
 
 # 系统
 .DS_Store
