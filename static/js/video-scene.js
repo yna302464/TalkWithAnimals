@@ -486,6 +486,18 @@ function onTap(event) {
 
 canvas.addEventListener("pointerdown", onTap);
 
+/* 文字里的动作指令：打字说「亲亲 / 抱抱 / 快跑」也能触发对应片段 */
+const TEXT_ACTIONS = [
+  { words: ["亲亲", "么么", "亲一下", "亲一口", "kiss"], action: "kiss", clip: "kiss" },
+  { words: ["抱抱", "抱一下", "拥抱", "hug"], action: "hug", clip: "hug" },
+  { words: ["快跑", "跑起来", "跑一跑", "run"], action: "run", clip: "walk" },
+];
+
+function matchTextAction(text) {
+  const lower = text.toLowerCase();
+  return TEXT_ACTIONS.find((item) => item.words.some((w) => lower.includes(w))) || null;
+}
+
 inputbar.addEventListener("submit", (event) => {
   event.preventDefault();
   const text = textInput.value.trim();
@@ -494,7 +506,13 @@ inputbar.addEventListener("submit", (event) => {
   textInput.blur();
   interruptTalk();
   showUserBubble(maskSensitive(text));
-  respond(text, { clip: "listen" });
+
+  const textAction = matchTextAction(text);
+  if (textAction && textAction.action === "run") {
+    startWalk();                                   // 「快跑」直接走一段，不打扰模型
+    return;
+  }
+  respond(text, textAction ? { action: textAction.action, clip: textAction.clip } : { clip: "listen" });
 });
 
 /* 首屏解锁音频 */
