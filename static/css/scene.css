@@ -1,0 +1,266 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #cfe8f7 0%, #e4f2fa 45%, #eaf7ee 100%);
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#scene {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  cursor: pointer;
+}
+
+/* 实拍背景 + 抠像层 */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+}
+
+#panda-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.panda-shadow {
+  position: absolute;
+  left: 50%;
+  width: 34vw;
+  height: 7vh;
+  margin-left: -17vw;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(22, 40, 20, 0.55), rgba(22, 40, 20, 0.28) 55%, rgba(22, 40, 20, 0));
+  filter: blur(6px);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.grass-front {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 27vh;
+  object-fit: cover;
+  object-position: center bottom;
+  pointer-events: none;
+}
+
+/* 加载提示 */
+.loading {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+  color: #3d5a66;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  transition: opacity 0.5s ease;
+}
+
+.loading.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 底部提示 */
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: 6vh;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 22px rgba(53, 92, 110, 0.16);
+  color: #35565f;
+  font-size: 15px;
+  white-space: nowrap;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  pointer-events: none;
+}
+
+.hint.hide {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+}
+
+/* 熊猫左侧的对话气泡（用户 + 花花），新消息在最下方，旧的依次往上 */
+.bubbles {
+  position: fixed;
+  left: 3.5vw;
+  bottom: 17vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 10px;
+  max-height: 56vh;
+  overflow: hidden;
+  max-width: min(38vw, 340px);
+  z-index: 5;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 78%, transparent 100%);
+}
+
+.bubble {
+  max-width: 100%;
+  padding: 13px 17px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 26px rgba(45, 82, 100, 0.16);
+  color: #2f4f57;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: 0.3px;
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  word-break: break-word;
+}
+
+.bubble.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.bubble.ai {
+  border-radius: 38px 38px 8px 38px;
+}
+
+.bubble.user {
+  border-radius: 38px 38px 38px 8px;
+  background: rgba(197, 232, 214, 0.95);
+  color: #2b5445;
+  font-size: 14px;
+}
+
+/* 底部输入栏 */
+.inputbar {
+  position: fixed;
+  left: 50%;
+  bottom: 4vh;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  width: min(520px, 92vw);
+  padding: 7px 7px 7px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px rgba(45, 82, 100, 0.16);
+  z-index: 6;
+}
+
+.inputbar input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  color: #2f4f57;
+  font-family: inherit;
+}
+
+.inputbar input::placeholder {
+  color: rgba(62, 92, 104, 0.45);
+}
+
+.inputbar button {
+  border: none;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: #6fb3a8;
+  color: #fff;
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.inputbar button:disabled {
+  background: rgba(111, 179, 168, 0.45);
+  cursor: default;
+}
+
+.admin-link {
+  position: fixed;
+  right: 12px;
+  bottom: 10px;
+  width: 22px;
+  height: 22px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  color: rgba(60, 90, 100, 0.28);
+  text-decoration: none;
+  font-size: 20px;
+}
+
+.admin-link:hover {
+  color: rgba(60, 90, 100, 0.6);
+}
+
+/* 骨骼与动画来源署名（CC BY 4.0 要求） */
+.credit {
+  position: fixed;
+  left: 12px;
+  bottom: 10px;
+  font-size: 11px;
+  color: rgba(44, 72, 80, 0.45);
+  text-decoration: none;
+  z-index: 6;
+}
+
+.credit:hover {
+  color: rgba(44, 72, 80, 0.75);
+}
+
+@media (max-width: 640px) {
+  .hint {
+    font-size: 14px;
+    padding: 9px 16px;
+    bottom: 5vh;
+  }
+  .bubbles {
+    left: 3vw;
+    bottom: 16vh;
+    max-width: 52vw;
+    max-height: 44vh;
+    gap: 8px;
+  }
+  .bubble {
+    font-size: 14px;
+    padding: 11px 15px;
+  }
+}
