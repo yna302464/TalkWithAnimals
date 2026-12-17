@@ -12,6 +12,9 @@ qr.png
 server.log
 server.err
 
+# 浏览器验证的临时截图
+.screenshots/
+
 # 语音识别模型（43MB，本地下载，不进仓库）
 models/
 

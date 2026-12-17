@@ -16,10 +16,7 @@
 
   <div class="loading" id="loading">花花正在慢慢走过来…</div>
 
-  <div class="bubbles">
-    <div class="bubble user" id="bubble-user"></div>
-    <div class="bubble ai" id="bubble"></div>
-  </div>
+  <div class="bubbles" id="chat-log"></div>
 
   <div class="hint" id="hint">轻轻点一下花花，它就和你说话～</div>
 
@@ -33,6 +30,7 @@
   <a class="admin-link" href="/admin" title="聊天记录">·</a>
   <span class="credit">画面素材由 AI 生成（豆包）</span>
 
+  <script>window.HH_POLICY = {{ policy_words|tojson }};</script>
   <script type="module" src="{{ url_for('static', filename='js/video-scene.js') }}"></script>
 </body>
 </html>
